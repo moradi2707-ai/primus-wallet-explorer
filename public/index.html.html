@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primus Wallet Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#263550;--muted:#91a2bd;--text:#edf3ff;--green:#57d6a0;--blue:#7da9ff;--orange:#ffc477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17294a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,Segoe UI,Arial}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,36px);margin:0;letter-spacing:-.04em}.sub{color:var(--muted);margin:5px 0 0}.pill{border:1px solid #285943;color:var(--green);padding:6px 11px;border-radius:99px;font-size:12px}
+.search{display:flex;gap:10px;margin:24px 0 10px}.search input{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--text);font:inherit}.search button{background:var(--green);color:#062217;border:0;border-radius:12px;padding:0 20px;font-weight:800;cursor:pointer}.hint{font-size:12px;color:var(--muted);margin-bottom:20px}
+.status{color:var(--muted);font-size:13px;min-height:20px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0}.card,.section{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.value{font-size:27px;font-weight:800;letter-spacing:-.04em;margin-top:8px;overflow-wrap:anywhere}.small{color:var(--muted);font-size:12px;margin-top:4px}.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}td.addr{font-family:ui-monospace,monospace;font-size:12px}.bar{height:7px;background:#25334c;border-radius:99px;overflow:hidden;min-width:100px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#4ecb9a,#7da9ff);border-radius:99px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1120;border:1px solid var(--line);padding:13px;border-radius:12px;color:#c5d5ef;font-size:11px;max-height:300px;overflow:auto}.muted{color:var(--muted)}.error{color:#ffb1a8}.footer{margin-top:22px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:520px){main{padding:20px 13px}.search{flex-direction:column}.search button{padding:13px}.grid{gap:9px}.card{padding:13px}.value{font-size:23px}}
+</style></head>
+<body><main>
+<div class="top"><div><h1>Primus Wallet Explorer</h1><p class="sub">Reputation · FHE Transform · Referrals · Attestations</p></div><span class="pill" id="liveState">READY TO LOAD</span></div>
+<div class="search"><input id="wallet" spellcheck="false" value="0x4Df320d25E8DF805543a0f74B88CE2d2F6D67c90" placeholder="Enter an EVM wallet address"><button id="load">Load wallet</button></div>
+<div class="hint">Enter a wallet address to query the public Primus endpoints. Values are fetched live when this page runs.</div>
+<div class="status" id="status">Ready.</div>
+<div class="grid">
+ <div class="card"><div class="label">Reputation score</div><div class="value" id="score">—</div><div class="small">From myReputation / ranking API</div></div>
+ <div class="card"><div class="label">Global rank</div><div class="value" id="rank">—</div><div class="small">From ranking API</div></div>
+ <div class="card"><div class="label">FHE Transform TVL</div><div class="value" id="tvl">—</div><div class="small">Raw API value; token/unit depends on response</div></div>
+ <div class="card"><div class="label">Attestation records</div><div class="value" id="attestTotal">—</div><div class="small" id="attestTypes">Template count: —</div></div>
+</div>
+<div class="two">
+ <section class="section"><h2>FHE Transform activity</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">
+ <div class="card"><div class="label">Shield amount</div><div class="value" style="font-size:22px" id="shield">—</div></div>
+ <div class="card"><div class="label">Unshield amount</div><div class="value" style="font-size:22px" id="unshield">—</div></div></div><p class="small" id="fheNote">Waiting for API response.</p></section>
+ <section class="section"><h2>Referral information</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">
+ <div class="card"><div class="label">Referral signups</div><div class="value" style="font-size:22px" id="signups">—</div></div>
+ <div class="card"><div class="label">Participants</div><div class="value" style="font-size:22px" id="participants">—</div></div></div><p class="small" id="refCode">Referral code: —</p></section>
+</div>
+<section class="section"><h2>Attestations by template</h2><div class="tablewrap"><table><thead><tr><th>Template ID</th><th>Count</th><th>Distribution</th></tr></thead><tbody id="attestRows"><tr><td colspan="3" class="muted">No data loaded yet.</td></tr></tbody></table></div></section>
+<section class="section"><h2>Global task completion</h2><div class="value" id="globalTasks">—</div><p class="small">Total completed count across all wallets (global endpoint).</p><div class="tablewrap"><table><thead><tr><th>Template ID</th><th>Wallet count</th></tr></thead><tbody id="globalRows"><tr><td colspan="2" class="muted">No data loaded yet.</td></tr></tbody></table></div></section>
+<section class="section"><h2>Top 10 reputation ranking</h2><div class="tablewrap"><table><thead><tr><th>Rank</th><th>Wallet</th><th>Score</th></tr></thead><tbody id="rankingRows"><tr><td colspan="3" class="muted">No data loaded yet.</td></tr></tbody></table></div></section>
+<div class="two">
+ <section class="section"><h2>Reputation API response</h2><pre id="repRaw">Not loaded.</pre></section>
+ <section class="section"><h2>FHE TVL API response</h2><pre id="tvlRaw">Not loaded.</pre></section>
+</div>
+<div class="footer">Data source: api.padolabs.org/public/reputation · This dashboard displays public API responses only. It does not reveal encrypted balances. This version connects through the local proxy included with the download.</div>
+</main>
+<script>
+const BASE='http://127.0.0.1:8765/api/';
+const $=id=>document.getElementById(id);
+const fmt=v=>v===undefined||v===null||v===''?'—':(typeof v==='number'?v.toLocaleString('en-US'):String(v));
+const unbox=x=>x&&typeof x==='object'&&'result'in x?x.result:x;
+function findDeep(obj,keys){if(!obj||typeof obj!=='object')return undefined;for(const k of keys)if(Object.prototype.hasOwnProperty.call(obj,k)&&(typeof obj[k]!=='object'||obj[k]===null))return obj[k];for(const v of Object.values(obj)){const r=findDeep(v,keys);if(r!==undefined)return r;}return undefined}
+function showRaw(id,obj){$(id).textContent=JSON.stringify(obj,null,2)}
+async function get(path,address){const url=BASE+path+(address?'?address='+encodeURIComponent(address):'');const r=await fetch(url,{headers:{'accept':'application/json'}});if(!r.ok)throw new Error(path+': HTTP '+r.status);return await r.json()}
+function rows(id,arr,first,second){$(id).innerHTML='';if(!Array.isArray(arr)||!arr.length){$(id).innerHTML='<tr><td colspan="3" class="muted">No records returned.</td></tr>';return}
+const max=Math.max(1,...arr.map(x=>Number(x[second])||0));for(const x of arr){const tr=document.createElement('tr');const a=document.createElement('td');a.className='addr';a.textContent=String(x[first]??'—');const b=document.createElement('td');b.textContent=fmt(x[second]);const c=document.createElement('td');c.innerHTML='<div class="bar"><span style="width:'+((Number(x[second])||0)/max*100)+'%"></span></div>';tr.append(a,b,c);$(id).append(tr)}}
+function rankingRows(arr){$('rankingRows').innerHTML='';if(!Array.isArray(arr)||!arr.length){$('rankingRows').innerHTML='<tr><td colspan="3">No ranking records.</td></tr>';return}for(const x of arr){const tr=document.createElement('tr');for(const v of [x.rank,x.address,x.score]){const td=document.createElement('td');td.textContent=fmt(v);if(typeof v==='string'&&v.startsWith('0x'))td.className='addr';tr.append(td)}$('rankingRows').append(tr)}}
+async function load(){const address=$('wallet').value.trim();if(!/^0x[a-fA-F0-9]{40}$/.test(address)){ $('status').innerHTML='<span class="error">Enter a valid EVM wallet address.</span>';return}
+$('load').disabled=true;$('liveState').textContent='FETCHING';$('status').textContent='Fetching Primus public APIs…';
+const jobs=[
+ ['reputation',()=>get('myReputation',address)],
+ ['ranking',()=>get('ranking',address)],
+ ['tvl',()=>get('activities/fhe-transform/tvl',address)],
+ ['referral',()=>get('myReferralInfo',address)],
+ ['attestations',()=>get('myReputation/attestationsSize',address)],
+ ['tasks',()=>get('getTaskAllCompletedCount')]
+];
+const out=await Promise.allSettled(jobs.map(x=>x[1]().then(data=>[x[0],data])));
+const data={};const failed=[];for(let i=0;i<out.length;i++){if(out[i].status==='fulfilled')data[out[i].value[0]]=out[i].value[1];else failed.push(jobs[i][0]+': '+out[i].reason.message)}
+const rep=unbox(data.reputation)||{};const rank=unbox(data.ranking)||{};const tvl=unbox(data.tvl)||{};const ref=unbox(data.referral)||{};const att=unbox(data.attestations)||[];const tasks=unbox(data.tasks)||{};
+const mine=rank.mine||rank.result?.mine||{};
+$('score').textContent=fmt(mine.score??findDeep(rep,['score','reputationScore','totalScore']));
+$('rank').textContent=(mine.rank!==undefined?'#'+fmt(mine.rank):fmt(findDeep(rep,['rank','ranking'])));
+$('tvl').textContent=fmt(findDeep(tvl,['tvl','totalTvl','balance','amount','value']));
+$('shield').textContent=fmt(findDeep(tvl,['shieldAmount','shield','totalShieldAmount']));
+$('unshield').textContent=fmt(findDeep(tvl,['unshieldAmount','unshield','totalUnshieldAmount']));
+$('fheNote').textContent=failed.includes('tvl: '+(failed.find(x=>x.startsWith('tvl:'))||'').slice(5))?'TVL endpoint unavailable. See raw response / error below.':'Raw FHE values are shown as returned; unit/decimals need confirmation.';
+$('signups').textContent=fmt(findDeep(ref,['signUpCount','signupCount']));
+$('participants').textContent=fmt(findDeep(ref,['participateCount','participantCount']));
+$('refCode').textContent='Referral code: '+fmt(findDeep(ref,['referralCode']))+' · Input code: '+fmt(findDeep(ref,['inputReferralCode']));
+let attArr=Array.isArray(att)?att:(att.items||att.data||[]);let total=attArr.reduce((s,x)=>s+(Number(x.size)||0),0);
+$('attestTotal').textContent=attArr.length?fmt(total):'—';$('attestTypes').textContent='Template count: '+fmt(attArr.length);
+rows('attestRows',attArr,'templateId','size');
+const taskResult=unbox(data.tasks)||{};$('globalTasks').textContent=fmt(findDeep(taskResult,['totalFinishedCount']));
+rows('globalRows',taskResult.items||[],'templateId','addressCount');
+const ranking=rank.top10||rank.result?.top10||[];rankingRows(ranking);
+showRaw('repRaw',data.reputation??{error:failed.find(x=>x.startsWith('reputation:'))||'Unavailable'});
+showRaw('tvlRaw',data.tvl??{error:failed.find(x=>x.startsWith('tvl:'))||'Unavailable'});
+$('liveState').textContent=failed.length?'PARTIAL DATA':'LIVE DATA';
+$('status').innerHTML=failed.length?'<span class="error">Some endpoints could not be loaded: '+failed.join(' · ')+'</span>':'All endpoints responded successfully.';
+$('load').disabled=false;
+}
+$('load').addEventListener('click',load);$('wallet').addEventListener('keydown',e=>{if(e.key==='Enter')load()});load();
+</script></body></html>
